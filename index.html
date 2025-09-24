@@ -1,0 +1,3642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Routine Tracker Pro - Gamified Habit Builder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4a6bdf;
+            --secondary: #6c63ff;
+            --success: #28a745;
+            --warning: #fd7e14;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --background: #f5f7ff;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+            --theme-blue: #4a6bdf;
+            --theme-purple: #6c63ff;
+            --theme-green: #28a745;
+            --theme-orange: #fd7e14;
+            --theme-pink: #e83e8c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 70px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(74, 107, 223, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(108, 99, 255, 0.05) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--gradient);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxkZWZzPjxwYXR0ZXJuIGlkPSJwYXR0ZXJuIiB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHBhdHRlcm5UcmFuc2Zvcm09InJvdGF0ZSg0NSkiPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgZmlsbD0icmdiYSgyNTUsIDI1NSwgMjU1LCAwLjAzKSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNwYXR0ZXJuKSIvPjwvc3ZnPg==');
+            opacity: 0.1;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .level-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            backdrop-filter: blur(5px);
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(30deg);
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-tab i {
+            font-size: 1.2rem;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            background: rgba(74, 107, 223, 0.1);
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--gradient);
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .xp-ring {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 15px;
+            position: relative;
+        }
+
+        .xp-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .xp-ring-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .xp-ring-text .xp-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .xp-ring-text .xp-label {
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        .streak-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            margin-top: 15px;
+        }
+
+        .streak-display .flame {
+            color: var(--warning);
+            animation: flicker 1.5s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(0.95); }
+        }
+
+        /* Goals Section */
+        .goals-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .goal-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: var(--shadow);
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .goal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient);
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .goal-title {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .goal-progress {
+            font-size: 0.9rem;
+            color: var(--success);
+        }
+
+        .goal-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .goal-progress-bar {
+            height: 100%;
+            background: var(--gradient);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .goal-desc {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Challenges Section */
+        .challenges-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .challenge-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: var(--shadow);
+            flex: 1;
+            min-width: 200px;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .challenge-card.active {
+            border-color: var(--warning);
+            background: rgba(253, 126, 20, 0.05);
+        }
+
+        .challenge-card.completed {
+            border-color: var(--success);
+            background: rgba(40, 167, 69, 0.05);
+        }
+
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .challenge-title {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .challenge-reward {
+            font-size: 0.9rem;
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        .challenge-progress {
+            font-size: 0.9rem;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .challenge-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .challenge-progress-bar {
+            height: 100%;
+            background: var(--warning);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .challenge-desc {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Routine Section Styles */
+        .routine-section {
+            background: var(--card-bg);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .routine-section:hover {
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            background: var(--gradient);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxkZWZzPjxwYXR0ZXJuIGlkPSJwYXR0ZXJuIiB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHBhdHRlcm5UcmFuc2Zvcm09InJvdGF0ZSg0NSkiPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgZmlsbD0icmdiYSgyNTUsIDI1NSwgMjU1LCAwLjAzKSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNwYXR0ZXJuKSIvPjwvc3ZnPg==');
+            opacity: 0.1;
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-progress {
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-content {
+            padding: 0;
+            max-height: 1000px;
+            transition: max-height 0.5s ease;
+            overflow: hidden;
+        }
+
+        .section-content.collapsed {
+            max-height: 0;
+        }
+
+        .task-list {
+            padding: 10px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: rgba(0, 0, 0, 0.02);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-item:hover {
+            background: rgba(0, 0, 0, 0.05);
+            transform: translateX(5px);
+        }
+
+        .task-item.completed {
+            background: rgba(40, 167, 69, 0.1);
+        }
+
+        .task-item.completed .task-name {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .task-time {
+            min-width: 100px;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .task-details {
+            flex-grow: 1;
+            padding: 0 15px;
+        }
+
+        .task-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .task-xp {
+            font-size: 0.8rem;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .task-xp.bonus {
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: var(--success);
+            transition: var(--transition);
+        }
+
+        .task-checkbox:hover {
+            transform: scale(1.1);
+        }
+
+        .task-timer {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .task-timer:hover {
+            color: var(--secondary);
+            transform: scale(1.1);
+        }
+
+        .task-note {
+            background: none;
+            border: none;
+            color: var(--info);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .task-note:hover {
+            color: var(--secondary);
+            transform: scale(1.1);
+        }
+
+        /* Timer Modal */
+        .timer-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .timer-content {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timer-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient);
+        }
+
+        .timer-display {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .timer-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            font-weight: bold;
+        }
+
+        .timer-start {
+            background: var(--success);
+            color: white;
+        }
+
+        .timer-start:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .timer-pause {
+            background: var(--warning);
+            color: white;
+        }
+
+        .timer-pause:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        .timer-reset {
+            background: var(--danger);
+            color: white;
+        }
+
+        .timer-reset:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .timer-close {
+            background: var(--dark);
+            color: white;
+        }
+
+        .timer-close:hover {
+            background: #23272b;
+            transform: translateY(-2px);
+        }
+
+        /* Note Modal */
+        .note-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .note-content {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .note-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient);
+        }
+
+        .note-header {
+            margin-bottom: 20px;
+        }
+
+        .note-header h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .note-textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 20px;
+        }
+
+        .note-controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* Week View */
+        .week-view {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .day-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .day-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .day-card:hover::before {
+            opacity: 1;
+        }
+
+        .day-name {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .day-date {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .day-progress {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .day-progress-bar {
+            height: 100%;
+            background: var(--gradient);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .day-xp {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .day-card.completed {
+            border: 2px solid var(--success);
+        }
+
+        .day-card.partial {
+            border: 2px solid var(--warning);
+        }
+
+        .day-card.missed {
+            border: 2px solid var(--danger);
+        }
+
+        .day-card.today {
+            background: rgba(74, 107, 223, 0.05);
+        }
+
+        /* Heatmap */
+        .heatmap-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .heatmap-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .heatmap-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .heatmap-legend {
+            display: flex;
+            gap: 5px;
+        }
+
+        .heatmap-legend-item {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(53, 1fr);
+            gap: 3px;
+        }
+
+        .heatmap-cell {
+            aspect-ratio: 1/1;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.2);
+            z-index: 1;
+            position: relative;
+        }
+
+        .heatmap-cell.level-0 {
+            background: #ebedf0;
+        }
+
+        .heatmap-cell.level-1 {
+            background: #c6e48b;
+        }
+
+        .heatmap-cell.level-2 {
+            background: #7bc96f;
+        }
+
+        .heatmap-cell.level-3 {
+            background: #239a3b;
+        }
+
+        .heatmap-cell.level-4 {
+            background: #196127;
+        }
+
+        /* Progress View */
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--gradient);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #666;
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            height: 400px;
+        }
+
+        /* Badges */
+        .badges-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .badge {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            width: 120px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge.unlocked {
+            border: 2px solid var(--success);
+            transform: scale(1.05);
+        }
+
+        .badge.locked {
+            opacity: 0.5;
+        }
+
+        .badge-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .badge-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .badge-desc {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Leaderboard */
+        .leaderboard-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .leaderboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .leaderboard-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.02);
+            transition: var(--transition);
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(0, 0, 0, 0.05);
+            transform: translateX(5px);
+        }
+
+        .leaderboard-rank {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--gradient);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .leaderboard-info {
+            flex-grow: 1;
+        }
+
+        .leaderboard-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .leaderboard-xp {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .leaderboard-score {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Settings */
+        .settings-section {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .settings-section h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-name {
+            font-weight: 500;
+        }
+
+        .setting-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 25px;
+            background: #ccc;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active {
+            background: var(--success);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2.5px;
+            left: 2.5px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(25px);
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .theme-option.active {
+            border-color: var(--dark);
+            transform: scale(1.1);
+        }
+
+        .theme-blue {
+            background: var(--theme-blue);
+        }
+
+        .theme-purple {
+            background: var(--theme-purple);
+        }
+
+        .theme-green {
+            background: var(--theme-green);
+        }
+
+        .theme-orange {
+            background: var(--theme-orange);
+        }
+
+        .theme-pink {
+            background: var(--theme-pink);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.5s ease;
+            max-width: 300px;
+            backdrop-filter: blur(5px);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .notification-message {
+            font-size: 0.9rem;
+        }
+
+        /* Daily Summary */
+        .daily-summary {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            max-width: 300px;
+            z-index: 1001;
+            transform: translateY(150%);
+            transition: transform 0.5s ease;
+        }
+
+        .daily-summary.show {
+            transform: translateY(0);
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .summary-title {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .summary-close {
+            background: none;
+            border: none;
+            color: var(--dark);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .summary-content {
+            margin-bottom: 15px;
+        }
+
+        .summary-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .summary-stat-name {
+            color: #666;
+        }
+
+        .summary-stat-value {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .summary-suggestion {
+            background: rgba(74, 107, 223, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: var(--secondary);
+            position: absolute;
+            animation: confetti-fall 3s linear forwards;
+            z-index: 999;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Loot Box */
+        .loot-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 1002;
+            text-align: center;
+            transition: transform 0.5s ease;
+        }
+
+        .loot-box.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .loot-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient);
+        }
+
+        .loot-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .loot-content {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        .loot-reward {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .loot-btn {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+
+        .loot-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        /* Voice Command Indicator */
+        .voice-indicator {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            z-index: 1001;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .voice-indicator.show {
+            display: flex;
+        }
+
+        .voice-indicator i {
+            animation: pulse 1s infinite;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            --background: #1a1a2e;
+            --card-bg: #16213e;
+            --text: #eee;
+            --light: #2d2d44;
+        }
+
+        body.dark-mode .nav-tab {
+            color: #ccc;
+        }
+
+        body.dark-mode .nav-tab.active {
+            color: var(--primary);
+            background: rgba(74, 107, 223, 0.2);
+        }
+
+        body.dark-mode .task-item {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        body.dark-mode .task-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-mode .setting-item {
+            border-bottom-color: #444;
+        }
+
+        body.dark-mode .leaderboard-item {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        body.dark-mode .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-mode .heatmap-cell.level-0 {
+            background: #2d2d44;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .nav-tab {
+                flex: 1 0 50%;
+            }
+            
+            .week-view {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .timer-display {
+                font-size: 3rem;
+            }
+            
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .progress-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .week-view {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .heatmap-grid {
+                grid-template-columns: repeat(7, 1fr);
+            }
+            
+            .badges-container {
+                justify-content: center;
+            }
+            
+            .progress-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(74, 107, 223, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(74, 107, 223, 0.8); }
+        }
+
+        .bounce {
+            animation: bounce 1s ease infinite;
+        }
+
+        .shake {
+            animation: shake 0.5s ease;
+        }
+
+        .glow {
+            animation: glow 2s ease infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-star"></i>
+                <h1>Routine Tracker Pro</h1>
+            </div>
+            <div class="user-info">
+                <div class="level-badge">Level <span id="userLevel">1</span></div>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="today">
+                <i class="fas fa-calendar-day"></i>
+                <span>Today</span>
+            </button>
+            <button class="nav-tab" data-tab="week">
+                <i class="fas fa-calendar-week"></i>
+                <span>Week</span>
+            </button>
+            <button class="nav-tab" data-tab="progress">
+                <i class="fas fa-chart-line"></i>
+                <span>Progress</span>
+            </button>
+            <button class="nav-tab" data-tab="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </button>
+        </div>
+
+        <!-- Today Tab -->
+        <div class="tab-content active" id="today-tab">
+            <!-- Goals Section -->
+            <div class="goals-container" id="goals-container">
+                <!-- Goals will be loaded here -->
+            </div>
+
+            <!-- Challenges Section -->
+            <div class="challenges-container" id="challenges-container">
+                <!-- Challenges will be loaded here -->
+            </div>
+
+            <div class="dashboard">
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-trophy"></i> Daily Progress</h3>
+                    <div class="xp-ring">
+                        <svg width="150" height="150">
+                            <circle cx="75" cy="75" r="65" fill="none" stroke="#e9ecef" stroke-width="10" />
+                            <circle id="xpCircle" cx="75" cy="75" r="65" fill="none" stroke="var(--primary)" stroke-width="10"
+                                stroke-dasharray="408.4" stroke-dashoffset="408.4" />
+                        </svg>
+                        <div class="xp-ring-text">
+                            <div class="xp-value" id="xpValue">0</div>
+                            <div class="xp-label">XP</div>
+                        </div>
+                    </div>
+                    <div class="streak-display">
+                        <span class="flame">🔥</span>
+                        <span id="streakCount">0 days</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-chart-line"></i> Today's Stats</h3>
+                    <div class="stat-value" id="completionPercent">0%</div>
+                    <div class="stat-label">Completion</div>
+                    <div style="margin-top: 20px;">
+                        <div class="stat-value" id="tasksCompleted">0</div>
+                        <div class="stat-label">Tasks Completed</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Morning Routine -->
+            <div class="routine-section">
+                <div class="section-header" id="morning-header">
+                    <h2><i class="fas fa-sun"></i> Morning Routine</h2>
+                    <div class="section-progress" id="morning-progress">0% Complete</div>
+                </div>
+                <div class="section-content" id="morning-content">
+                    <div class="task-list" id="morning-tasks">
+                        <!-- Tasks will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- School Routine -->
+            <div class="routine-section">
+                <div class="section-header" id="school-header">
+                    <h2><i class="fas fa-school"></i> School Routine</h2>
+                    <div class="section-progress" id="school-progress">0% Complete</div>
+                </div>
+                <div class="section-content" id="school-content">
+                    <div class="task-list" id="school-tasks">
+                        <!-- Tasks will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Evening Routine -->
+            <div class="routine-section">
+                <div class="section-header" id="evening-header">
+                    <h2><i class="fas fa-moon"></i> Evening Routine</h2>
+                    <div class="section-progress" id="evening-progress">0% Complete</div>
+                </div>
+                <div class="section-content" id="evening-content">
+                    <div class="task-list" id="evening-tasks">
+                        <!-- Tasks will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Week Tab -->
+        <div class="tab-content" id="week-tab">
+            <h2 style="margin-bottom: 20px;">Weekly Overview</h2>
+            
+            <!-- Heatmap -->
+            <div class="heatmap-container">
+                <div class="heatmap-header">
+                    <div class="heatmap-title">Activity Heatmap</div>
+                    <div class="heatmap-legend">
+                        <div class="heatmap-legend-item level-0"></div>
+                        <div class="heatmap-legend-item level-1"></div>
+                        <div class="heatmap-legend-item level-2"></div>
+                        <div class="heatmap-legend-item level-3"></div>
+                        <div class="heatmap-legend-item level-4"></div>
+                    </div>
+                </div>
+                <div class="heatmap-grid" id="heatmap-grid">
+                    <!-- Heatmap cells will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="week-view" id="week-view">
+                <!-- Week days will be loaded here -->
+            </div>
+            
+            <div class="dashboard-card">
+                <h3><i class="fas fa-chart-bar"></i> Weekly XP</h3>
+                <div class="chart-container">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Tab -->
+        <div class="tab-content" id="progress-tab">
+            <h2 style="margin-bottom: 20px;">Your Progress</h2>
+            
+            <div class="progress-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total XP</div>
+                    <div class="stat-value" id="totalXP">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Current Streak</div>
+                    <div class="stat-value" id="currentStreak">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Best Streak</div>
+                    <div class="stat-value" id="bestStreak">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Level</div>
+                    <div class="stat-value" id="userLevel2">1</div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card">
+                <h3><i class="fas fa-chart-pie"></i> Time Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="timeChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="dashboard-card">
+                <h3><i class="fas fa-chart-line"></i> XP Trends</h3>
+                <div class="chart-container">
+                    <canvas id="trendsChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="dashboard-card">
+                <h3><i class="fas fa-medal"></i> Achievements</h3>
+                <div class="badges-container" id="badges-container">
+                    <!-- Badges will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Leaderboard -->
+            <div class="leaderboard-container">
+                <div class="leaderboard-header">
+                    <div class="leaderboard-title">Leaderboard</div>
+                    <button class="btn" id="refreshLeaderboard" style="background: var(--primary); color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="leaderboard-list" id="leaderboard-list">
+                    <!-- Leaderboard items will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="tab-content" id="settings-tab">
+            <h2 style="margin-bottom: 20px;">Settings</h2>
+            
+            <div class="settings-section">
+                <h3><i class="fas fa-bell"></i> Notifications</h3>
+                <div class="setting-item">
+                    <div class="setting-name">Task Reminders</div>
+                    <div class="setting-control">
+                        <div class="toggle-switch" id="reminderToggle"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-name">Daily Reset Notification</div>
+                    <div class="setting-control">
+                        <div class="toggle-switch active" id="resetToggle"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-name">Achievement Notifications</div>
+                    <div class="setting-control">
+                        <div class="toggle-switch active" id="achievementToggle"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-name">Daily Summary</div>
+                    <div class="setting-control">
+                        <div class="toggle-switch active" id="summaryToggle"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h3><i class="fas fa-palette"></i> Appearance</h3>
+                <div class="setting-item">
+                    <div class="setting-name">Dark Mode</div>
+                    <div class="setting-control">
+                        <div class="toggle-switch" id="darkModeToggle"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-name">Animations</div>
+                    <div class="setting-control">
+                        <div class="toggle-switch active" id="animationToggle"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-name">Sound Effects</div>
+                    <div class="setting-control">
+                        <div class="toggle-switch" id="soundToggle"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-name">Theme Color</div>
+                    <div class="setting-control">
+                        <div class="theme-selector">
+                            <div class="theme-option theme-blue active" data-theme="blue"></div>
+                            <div class="theme-option theme-purple" data-theme="purple"></div>
+                            <div class="theme-option theme-green" data-theme="green"></div>
+                            <div class="theme-option theme-orange" data-theme="orange"></div>
+                            <div class="theme-option theme-pink" data-theme="pink"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h3><i class="fas fa-gamepad"></i> Gamification</h3>
+                <div class="setting-item">
+                    <div class="setting-name">XP Multipliers</div>
+                    <div class="setting-control">
+                        <div class="toggle-switch active" id="multiplierToggle"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-name">Loot Boxes</div>
+                    <div class="setting-control">
+                        <div class="toggle-switch active" id="lootToggle"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-name">Challenges</div>
+                    <div class="setting-control">
+                        <div class="toggle-switch active" id="challengeToggle"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h3><i class="fas fa-database"></i> Data</h3>
+                <div class="setting-item">
+                    <div class="setting-name">Export Data</div>
+                    <div class="setting-control">
+                        <button class="btn" id="exportBtn" style="background: var(--primary); color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-name">Reset All Data</div>
+                    <div class="setting-control">
+                        <button class="btn" id="resetDataBtn" style="background: var(--danger); color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">
+                            <i class="fas fa-trash"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timer Modal -->
+    <div class="timer-modal" id="timerModal">
+        <div class="timer-content">
+            <h3 id="timerTaskName">Task Timer</h3>
+            <div class="timer-display" id="timerDisplay">05:00</div>
+            <div class="timer-controls">
+                <button class="timer-btn timer-start" id="timerStart">Start</button>
+                <button class="timer-btn timer-pause" id="timerPause">Pause</button>
+                <button class="timer-btn timer-reset" id="timerReset">Reset</button>
+                <button class="timer-btn" id="timerClose" style="background: var(--dark); color: white;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div class="note-modal" id="noteModal">
+        <div class="note-content">
+            <div class="note-header">
+                <h3 id="noteTaskName">Task Notes</h3>
+            </div>
+            <textarea class="note-textarea" id="noteTextarea" placeholder="Add your notes here..."></textarea>
+            <div class="note-controls">
+                <button class="timer-btn" id="noteCancel" style="background: var(--dark); color: white;">Cancel</button>
+                <button class="timer-btn timer-start" id="noteSave">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <div class="notification-title" id="notificationTitle">Notification</div>
+        <div class="notification-message" id="notificationMessage">Message</div>
+    </div>
+
+    <!-- Daily Summary -->
+    <div class="daily-summary" id="dailySummary">
+        <div class="summary-header">
+            <div class="summary-title">Daily Summary</div>
+            <button class="summary-close" id="summaryClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="summary-content">
+            <div class="summary-stat">
+                <div class="summary-stat-name">Tasks Completed</div>
+                <div class="summary-stat-value" id="summaryTasksCompleted">0</div>
+            </div>
+            <div class="summary-stat">
+                <div class="summary-stat-name">XP Earned</div>
+                <div class="summary-stat-value" id="summaryXPEarned">0</div>
+            </div>
+            <div class="summary-stat">
+                <div class="summary-stat-name">Current Streak</div>
+                <div class="summary-stat-value" id="summaryStreak">0 days</div>
+            </div>
+        </div>
+        <div class="summary-suggestion" id="summarySuggestion">
+            Great job today! Keep up the good work.
+        </div>
+    </div>
+
+    <!-- Loot Box -->
+    <div class="loot-box" id="lootBox">
+        <div class="loot-title">You found a loot box!</div>
+        <div class="loot-content" id="lootContent">
+            You've earned a reward for completing your tasks!
+        </div>
+        <div class="loot-reward" id="lootReward">
+            🎁
+        </div>
+        <button class="loot-btn" id="lootClaim">Claim</button>
+    </div>
+
+    <!-- Voice Command Indicator -->
+    <div class="voice-indicator" id="voiceIndicator">
+        <i class="fas fa-microphone"></i>
+        <span>Listening...</span>
+    </div>
+
+    <script>
+        // Define routines
+        const weekdayRoutine = {
+            morning: [
+                { time: "4:55 AM", name: "Wake up & say good morning to mummy", xp: 5, icon: "fa-sun", category: "morning" },
+                { time: "5:00 AM", name: "Drink lemon water", xp: 3, icon: "fa-glass-water", category: "morning" },
+                { time: "5:05 AM", name: "Brush 5 min", xp: 4, icon: "fa-tooth", category: "morning", timer: 5 },
+                { time: "5:15 AM", name: "Make your bed", xp: 3, icon: "fa-bed", category: "morning" },
+                { time: "5:20 AM", name: "Arrange your room", xp: 6, icon: "fa-broom", category: "morning" },
+                { time: "5:30 AM", name: "Take bath", xp: 4, icon: "fa-shower", category: "morning" },
+                { time: "5:40 AM", name: "Iron dress (every 2 days)", xp: 2, icon: "fa-shirt", category: "morning" },
+                { time: "5:45 AM", name: "Arrange bag properly", xp: 1, icon: "fa-backpack", category: "morning" },
+                { time: "5:50 AM", name: "Read 1 page of book / diary entry", xp: 3, icon: "fa-book", category: "morning" },
+                { time: "All Morning", name: "Don't see any device", xp: 10, icon: "fa-mobile-slash", category: "morning" }
+            ],
+            school: [
+                { time: "During PE", name: "Attend all PE classes", xp: 10, icon: "fa-running", category: "school" },
+                { time: "All periods", name: "Write classwork & homework", xp: 9, icon: "fa-pen", category: "school" },
+                { time: "Lunch Break", name: "Complete lunch in lunch break", xp: 3, icon: "fa-utensils", category: "school" },
+                { time: "School", name: "Keep books neat & organized", xp: 3, icon: "fa-book-open", category: "school" }
+            ],
+            evening: [
+                { time: "After School", name: "No device until after lunch", xp: 7, icon: "fa-mobile-slash", category: "evening" },
+                { time: "Before 3:15 PM", name: "Finish lunch", xp: 3, icon: "fa-utensils", category: "evening" },
+                { time: "After School", name: "Give summary to mom", xp: 10, icon: "fa-comment", category: "evening" },
+                { time: "Homework", name: "Write chapter notes & Q/A", xp: 20, icon: "fa-book", category: "evening" },
+                { time: "6:00 PM", name: "Finish all above tasks", xp: 6, icon: "fa-check-circle", category: "evening" },
+                { time: "6:05–6:35 PM", name: "Cycling (30 min)", xp: 15, icon: "fa-bicycle", category: "evening", timer: 30 },
+                { time: "6:35–7:05 PM", name: "Exercise (30 min)", xp: 15, icon: "fa-dumbbell", category: "evening", timer: 30 },
+                { time: "7:05 PM", name: "Make & drink juice", xp: 15, icon: "fa-blender", category: "evening" },
+                { time: "7:15 PM", name: "Coding (30 min)", xp: 15, icon: "fa-code", category: "evening", timer: 30 },
+                { time: "7:45 PM", name: "Go to roof (10 min)", xp: 5, icon: "fa-cloud", category: "evening", timer: 10 },
+                { time: "Evening", name: "Practice handwriting / drawing / hobby", xp: 7, icon: "fa-palette", category: "evening" },
+                { time: "Evening", name: "Play offline game", xp: 5, icon: "fa-chess", category: "evening" },
+                { time: "Evening", name: "Study & use laptop only at study table", xp: 10, icon: "fa-laptop", category: "evening" },
+                { time: "After 7:15 PM", name: "No screen", xp: 30, icon: "fa-tv", category: "evening" },
+                { time: "8:15 PM", name: "Brush teeth (night hygiene)", xp: 5, icon: "fa-tooth", category: "evening" },
+                { time: "8:30 PM", name: "Sleep", xp: 50, icon: "fa-bed", category: "evening" }
+            ]
+        };
+
+        const weekendRoutine = {
+            morning: [
+                { time: "7:00 AM", name: "Wake up", xp: 5, icon: "fa-sun", category: "morning" },
+                { time: "7:15 AM", name: "Drink lemon water", xp: 3, icon: "fa-glass-water", category: "morning" },
+                { time: "7:30 AM", name: "Brush teeth", xp: 4, icon: "fa-tooth", category: "morning" },
+                { time: "8:00 AM", name: "Breakfast", xp: 5, icon: "fa-utensils", category: "morning" },
+                { time: "9:00 AM", name: "Study time (1 hour)", xp: 15, icon: "fa-book", category: "morning", timer: 60 }
+            ],
+            school: [],
+            evening: [
+                { time: "10:30 AM", name: "Exercise / Outdoor activity", xp: 15, icon: "fa-running", category: "evening" },
+                { time: "12:00 PM", name: "Lunch", xp: 5, icon: "fa-utensils", category: "evening" },
+                { time: "1:00 PM", name: "Hobby time", xp: 10, icon: "fa-palette", category: "evening" },
+                { time: "3:00 PM", name: "Reading time", xp: 10, icon: "fa-book-open", category: "evening" },
+                { time: "5:00 PM", name: "Family time", xp: 10, icon: "fa-users", category: "evening" },
+                { time: "7:00 PM", name: "Dinner", xp: 5, icon: "fa-utensils", category: "evening" },
+                { time: "8:00 PM", name: "Prepare for next week", xp: 10, icon: "fa-calendar", category: "evening" },
+                { time: "9:00 PM", name: "Brush teeth", xp: 5, icon: "fa-tooth", category: "evening" },
+                { time: "9:30 PM", name: "Sleep", xp: 30, icon: "fa-bed", category: "evening" }
+            ]
+        };
+
+        // Goals
+        const goals = [
+            { id: "morning-goal", name: "Morning Master", desc: "Complete 90% of morning routine", target: 90, category: "morning", reward: 10 },
+            { id: "school-goal", name: "School Star", desc: "Complete 100% of school tasks", target: 100, category: "school", reward: 15 },
+            { id: "evening-goal", name: "Evening Expert", desc: "Complete 80% of evening routine", target: 80, category: "evening", reward: 10 },
+            { id: "daily-goal", name: "Daily Champion", desc: "Complete 100% of daily tasks", target: 100, category: "daily", reward: 25 }
+        ];
+
+        // Challenges
+        const challenges = [
+            { id: "early-riser", name: "Early Riser", desc: "Wake up before 5 AM for 3 days", target: 3, progress: 0, reward: 20, active: false, completed: false },
+            { id: "fitness-fanatic", name: "Fitness Fanatic", desc: "Complete all exercises for 5 days", target: 5, progress: 0, reward: 30, active: false, completed: false },
+            { id: "homework-hero", name: "Homework Hero", desc: "Finish all homework for 7 days", target: 7, progress: 0, reward: 25, active: false, completed: false },
+            { id: "weekend-warrior", name: "Weekend Warrior", desc: "Complete weekend routine for 2 weeks", target: 2, progress: 0, reward: 40, active: false, completed: false }
+        ];
+
+        // Badges
+        const badges = [
+            { id: "early-riser", name: "Early Riser", desc: "Wake up before 5 AM for 7 days", icon: "fa-sun", unlocked: false },
+            { id: "fitness-champ", name: "Fitness Champion", desc: "Complete all exercises for 14 days", icon: "fa-dumbbell", unlocked: false },
+            { id: "homework-hero", name: "Homework Hero", desc: "Finish all school tasks for a week", icon: "fa-pen", unlocked: false },
+            { id: "perfect-day", name: "Perfect Day", desc: "Complete 100% of tasks in a day", icon: "fa-star", unlocked: false },
+            { id: "weekend-warrior", name: "Weekend Warrior", desc: "Complete weekend routine for 4 weeks", icon: "fa-calendar-week", unlocked: false },
+            { id: "streak-master", name: "Streak Master", desc: "Maintain a 30-day streak", icon: "fa-fire", unlocked: false },
+            { id: "xp-collector", name: "XP Collector", desc: "Earn 1000 XP", icon: "fa-coins", unlocked: false },
+            { id: "level-up", name: "Level Up", desc: "Reach Level 5", icon: "fa-level-up-alt", unlocked: false }
+        ];
+
+        // Loot rewards
+        const lootRewards = [
+            { emoji: "🎁", text: "You found a mystery gift! +5 XP bonus", bonus: 5 },
+            { emoji: "💎", text: "You discovered a gem! +10 XP bonus", bonus: 10 },
+            { emoji: "🏆", text: "You earned a trophy! +15 XP bonus", bonus: 15 },
+            { emoji: "🌟", text: "You found a star! +20 XP bonus", bonus: 20 },
+            { emoji: "🎉", text: "You got a celebration! +25 XP bonus", bonus: 25 },
+            { emoji: "🎊", text: "You hit the jackpot! +50 XP bonus", bonus: 50 }
+        ];
+
+        // Leaderboard (mock data)
+        const leaderboardData = [
+            { name: "You", xp: 0, rank: 1 },
+            { name: "Alex", xp: 1250, rank: 2 },
+            { name: "Sam", xp: 980, rank: 3 },
+            { name: "Jordan", xp: 750, rank: 4 },
+            { name: "Taylor", xp: 620, rank: 5 }
+        ];
+
+        // Global variables
+        let currentRoutine = {};
+        let todayData = {
+            date: new Date().toDateString(),
+            completedTasks: [],
+            totalXP: 0,
+            notes: {},
+            sections: {
+                morning: { completed: 0, total: 0 },
+                school: { completed: 0, total: 0 },
+                evening: { completed: 0, total: 0 }
+            },
+            goals: {},
+            challenges: {}
+        };
+        let weekData = {};
+        let historyData = {};
+        let userData = {
+            totalXP: 0,
+            currentStreak: 0,
+            bestStreak: 0,
+            level: 1,
+            badges: [],
+            theme: "blue",
+            soundEnabled: false,
+            lastLoot: null
+        };
+        let settings = {
+            reminders: false,
+            resetNotification: true,
+            achievementNotifications: true,
+            dailySummary: true,
+            darkMode: false,
+            animations: true,
+            soundEffects: false,
+            xpMultipliers: true,
+            lootBoxes: true,
+            challenges: true
+        };
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let timerTaskId = null;
+        let noteTaskId = null;
+
+        // DOM elements
+        const themeToggle = document.getElementById('themeToggle');
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const notification = document.getElementById('notification');
+        const notificationTitle = document.getElementById('notificationTitle');
+        const notificationMessage = document.getElementById('notificationMessage');
+        const timerModal = document.getElementById('timerModal');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerTaskName = document.getElementById('timerTaskName');
+        const timerStart = document.getElementById('timerStart');
+        const timerPause = document.getElementById('timerPause');
+        const timerReset = document.getElementById('timerReset');
+        const timerClose = document.getElementById('timerClose');
+        const noteModal = document.getElementById('noteModal');
+        const noteTextarea = document.getElementById('noteTextarea');
+        const noteTaskNameDisplay = document.getElementById('noteTaskName');
+        const noteCancel = document.getElementById('noteCancel');
+        const noteSave = document.getElementById('noteSave');
+        const dailySummary = document.getElementById('dailySummary');
+        const summaryClose = document.getElementById('summaryClose');
+        const lootBox = document.getElementById('lootBox');
+        const lootContent = document.getElementById('lootContent');
+        const lootReward = document.getElementById('lootReward');
+        const lootClaim = document.getElementById('lootClaim');
+        const voiceIndicator = document.getElementById('voiceIndicator');
+
+        // Initialize the app
+        function init() {
+            loadSettings();
+            loadUserData();
+            determineRoutine();
+            loadTodayData();
+            loadWeekData();
+            loadHistoryData();
+            renderTodayView();
+            renderWeekView();
+            renderProgressView();
+            renderSettingsView();
+            setupEventListeners();
+            checkForDailyReset();
+            scheduleReminders();
+            showDailySummary();
+        }
+
+        // Load settings from localStorage
+        function loadSettings() {
+            const savedSettings = localStorage.getItem('routineTracker_settings');
+            if (savedSettings) {
+                settings = { ...settings, ...JSON.parse(savedSettings) };
+                applySettings();
+            }
+        }
+
+        // Save settings to localStorage
+        function saveSettings() {
+            localStorage.setItem('routineTracker_settings', JSON.stringify(settings));
+        }
+
+        // Apply settings
+        function applySettings() {
+            // Dark mode
+            if (settings.darkMode) {
+                document.body.classList.add('dark-mode');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                document.getElementById('darkModeToggle').classList.add('active');
+            } else {
+                document.body.classList.remove('dark-mode');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                document.getElementById('darkModeToggle').classList.remove('active');
+            }
+            
+            // Toggles
+            document.getElementById('reminderToggle').classList.toggle('active', settings.reminders);
+            document.getElementById('resetToggle').classList.toggle('active', settings.resetNotification);
+            document.getElementById('achievementToggle').classList.toggle('active', settings.achievementNotifications);
+            document.getElementById('summaryToggle').classList.toggle('active', settings.dailySummary);
+            document.getElementById('animationToggle').classList.toggle('active', settings.animations);
+            document.getElementById('soundToggle').classList.toggle('active', settings.soundEffects);
+            document.getElementById('multiplierToggle').classList.toggle('active', settings.xpMultipliers);
+            document.getElementById('lootToggle').classList.toggle('active', settings.lootBoxes);
+            document.getElementById('challengeToggle').classList.toggle('active', settings.challenges);
+            
+            // Theme
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.toggle('active', option.dataset.theme === userData.theme);
+            });
+        }
+
+        // Load user data from localStorage
+        function loadUserData() {
+            const savedUserData = localStorage.getItem('routineTracker_userData');
+            if (savedUserData) {
+                userData = { ...userData, ...JSON.parse(savedUserData) };
+            }
+        }
+
+        // Save user data to localStorage
+        function saveUserData() {
+            localStorage.setItem('routineTracker_userData', JSON.stringify(userData));
+        }
+
+        // Determine which routine to use based on day of week
+        function determineRoutine() {
+            const now = new Date();
+            const dayOfWeek = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
+            
+            if (dayOfWeek === 0 || dayOfWeek === 6) { // Weekend
+                currentRoutine = JSON.parse(JSON.stringify(weekendRoutine));
+            } else { // Weekday
+                currentRoutine = JSON.parse(JSON.stringify(weekdayRoutine));
+            }
+            
+            // Calculate section totals
+            todayData.sections.morning.total = currentRoutine.morning.length;
+            todayData.sections.school.total = currentRoutine.school.length;
+            todayData.sections.evening.total = currentRoutine.evening.length;
+        }
+
+        // Load today's data from localStorage
+        function loadTodayData() {
+            const today = new Date().toDateString();
+            const savedTodayData = localStorage.getItem('routineTracker_today_' + today);
+            
+            if (savedTodayData) {
+                todayData = { ...todayData, ...JSON.parse(savedTodayData) };
+            } else {
+                todayData.date = today;
+                todayData.completedTasks = [];
+                todayData.totalXP = 0;
+                todayData.notes = {};
+                todayData.sections = {
+                    morning: { completed: 0, total: currentRoutine.morning.length },
+                    school: { completed: 0, total: currentRoutine.school.length },
+                    evening: { completed: 0, total: currentRoutine.evening.length }
+                };
+                todayData.goals = {};
+                todayData.challenges = {};
+                
+                // Initialize goals
+                goals.forEach(goal => {
+                    todayData.goals[goal.id] = {
+                        progress: 0,
+                        completed: false
+                    };
+                });
+                
+                // Initialize challenges
+                challenges.forEach(challenge => {
+                    todayData.challenges[challenge.id] = {
+                        progress: 0,
+                        active: false,
+                        completed: false
+                    };
+                });
+            }
+        }
+
+        // Save today's data to localStorage
+        function saveTodayData() {
+            const today = new Date().toDateString();
+            localStorage.setItem('routineTracker_today_' + today, JSON.stringify(todayData));
+        }
+
+        // Load week data from localStorage
+        function loadWeekData() {
+            const savedWeekData = localStorage.getItem('routineTracker_week');
+            if (savedWeekData) {
+                weekData = JSON.parse(savedWeekData);
+            } else {
+                // Initialize week data
+                weekData = {};
+                const today = new Date();
+                const startOfWeek = new Date(today);
+                startOfWeek.setDate(today.getDate() - today.getDay());
+                
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date(startOfWeek);
+                    date.setDate(startOfWeek.getDate() + i);
+                    const dateString = date.toDateString();
+                    
+                    weekData[dateString] = {
+                        date: dateString,
+                        totalXP: 0,
+                        completedTasks: 0,
+                        totalTasks: 0
+                    };
+                }
+            }
+        }
+
+        // Save week data to localStorage
+        function saveWeekData() {
+            localStorage.setItem('routineTracker_week', JSON.stringify(weekData));
+        }
+
+        // Load history data from localStorage
+        function loadHistoryData() {
+            const savedHistoryData = localStorage.getItem('routineTracker_history');
+            if (savedHistoryData) {
+                historyData = JSON.parse(savedHistoryData);
+            } else {
+                historyData = {};
+            }
+        }
+
+        // Save history data to localStorage
+        function saveHistoryData() {
+            localStorage.setItem('routineTracker_history', JSON.stringify(historyData));
+        }
+
+        // Render today view
+        function renderTodayView() {
+            // Update XP ring
+            const maxXP = currentRoutine.morning.reduce((sum, task) => sum + task.xp, 0) +
+                         currentRoutine.school.reduce((sum, task) => sum + task.xp, 0) +
+                         currentRoutine.evening.reduce((sum, task) => sum + task.xp, 0);
+            
+            const xpPercentage = Math.min(100, (todayData.totalXP / maxXP) * 100);
+            const circumference = 2 * Math.PI * 65;
+            const offset = circumference - (xpPercentage / 100) * circumference;
+            
+            document.getElementById('xpCircle').style.strokeDashoffset = offset;
+            document.getElementById('xpValue').textContent = todayData.totalXP;
+            
+            // Update completion percentage
+            const totalTasks = currentRoutine.morning.length + currentRoutine.school.length + currentRoutine.evening.length;
+            const completionPercentage = totalTasks > 0 ? Math.round((todayData.completedTasks.length / totalTasks) * 100) : 0;
+            
+            document.getElementById('completionPercent').textContent = completionPercentage + '%';
+            document.getElementById('tasksCompleted').textContent = todayData.completedTasks.length;
+            
+            // Update streak
+            document.getElementById('streakCount').textContent = userData.currentStreak + ' days';
+            
+            // Render goals
+            renderGoals();
+            
+            // Render challenges
+            renderChallenges();
+            
+            // Render sections
+            renderSection('morning');
+            renderSection('school');
+            renderSection('evening');
+        }
+
+        // Render goals
+        function renderGoals() {
+            const goalsContainer = document.getElementById('goals-container');
+            goalsContainer.innerHTML = '';
+            
+            goals.forEach(goal => {
+                const goalData = todayData.goals[goal.id];
+                let progress = 0;
+                
+                if (goal.category === 'morning') {
+                    progress = todayData.sections.morning.total > 0 ? 
+                        Math.round((todayData.sections.morning.completed / todayData.sections.morning.total) * 100) : 0;
+                } else if (goal.category === 'school') {
+                    progress = todayData.sections.school.total > 0 ? 
+                        Math.round((todayData.sections.school.completed / todayData.sections.school.total) * 100) : 0;
+                } else if (goal.category === 'evening') {
+                    progress = todayData.sections.evening.total > 0 ? 
+                        Math.round((todayData.sections.evening.completed / todayData.sections.evening.total) * 100) : 0;
+                } else if (goal.category === 'daily') {
+                    const totalTasks = currentRoutine.morning.length + currentRoutine.school.length + currentRoutine.evening.length;
+                    progress = totalTasks > 0 ? 
+                        Math.round((todayData.completedTasks.length / totalTasks) * 100) : 0;
+                }
+                
+                goalData.progress = progress;
+                
+                const goalElement = document.createElement('div');
+                goalElement.className = 'goal-card';
+                goalElement.innerHTML = `
+                    <div class="goal-header">
+                        <div class="goal-title">${goal.name}</div>
+                        <div class="goal-progress">${progress}%</div>
+                    </div>
+                    <div class="goal-bar">
+                        <div class="goal-progress-bar" style="width: ${progress}%"></div>
+                    </div>
+                    <div class="goal-desc">${goal.desc}</div>
+                `;
+                
+                goalsContainer.appendChild(goalElement);
+                
+                // Check if goal is completed
+                if (progress >= goal.target && !goalData.completed) {
+                    goalData.completed = true;
+                    saveTodayData();
+                    
+                    // Add reward
+                    todayData.totalXP += goal.reward;
+                    userData.totalXP += goal.reward;
+                    saveTodayData();
+                    saveUserData();
+                    
+                    // Show notification
+                    showNotification('Goal Completed!', `${goal.name} completed! +${goal.reward} XP`);
+                    
+                    // Update UI
+                    renderTodayView();
+                }
+            });
+        }
+
+        // Render challenges
+        function renderChallenges() {
+            const challengesContainer = document.getElementById('challenges-container');
+            challengesContainer.innerHTML = '';
+            
+            challenges.forEach(challenge => {
+                const challengeData = todayData.challenges[challenge.id];
+                
+                const challengeElement = document.createElement('div');
+                challengeElement.className = `challenge-card ${challengeData.active ? 'active' : ''} ${challengeData.completed ? 'completed' : ''}`;
+                challengeElement.innerHTML = `
+                    <div class="challenge-header">
+                        <div class="challenge-title">${challenge.name}</div>
+                        <div class="challenge-reward">+${challenge.reward} XP</div>
+                    </div>
+                    <div class="challenge-progress">${challengeData.progress}/${challenge.target}</div>
+                    <div class="challenge-bar">
+                        <div class="challenge-progress-bar" style="width: ${(challengeData.progress / challenge.target) * 100}%"></div>
+                    </div>
+                    <div class="challenge-desc">${challenge.desc}</div>
+                `;
+                
+                challengesContainer.appendChild(challengeElement);
+                
+                // Check if challenge is completed
+                if (challengeData.progress >= challenge.target && !challengeData.completed) {
+                    challengeData.completed = true;
+                    saveTodayData();
+                    
+                    // Add reward
+                    todayData.totalXP += challenge.reward;
+                    userData.totalXP += challenge.reward;
+                    saveTodayData();
+                    saveUserData();
+                    
+                    // Show notification
+                    showNotification('Challenge Completed!', `${challenge.name} completed! +${challenge.reward} XP`);
+                    
+                    // Update UI
+                    renderTodayView();
+                }
+            });
+        }
+
+        // Render a section
+        function renderSection(section) {
+            const tasks = currentRoutine[section];
+            const container = document.getElementById(`${section}-tasks`);
+            const progressElement = document.getElementById(`${section}-progress`);
+            
+            container.innerHTML = '';
+            
+            tasks.forEach((task, index) => {
+                const taskId = `${section}-${index}`;
+                const isCompleted = todayData.completedTasks.includes(taskId);
+                
+                const taskElement = document.createElement('div');
+                taskElement.className = `task-item ${isCompleted ? 'completed' : ''}`;
+                taskElement.innerHTML = `
+                    <div class="task-time">${task.time}</div>
+                    <div class="task-details">
+                        <div class="task-name">${task.name}</div>
+                        <div class="task-xp ${isCompleted && settings.xpMultipliers ? 'bonus' : ''}">
+                            <i class="fas fa-coins"></i> ${task.xp} XP
+                            ${isCompleted && settings.xpMultipliers ? '<i class="fas fa-star"></i> +1' : ''}
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        ${task.timer ? `<button class="task-timer" data-task="${taskId}" data-time="${task.timer}">
+                            <i class="fas fa-stopwatch"></i>
+                        </button>` : ''}
+                        <button class="task-note" data-task="${taskId}">
+                            <i class="fas fa-sticky-note"></i>
+                        </button>
+                        <input type="checkbox" class="task-checkbox" data-task="${taskId}" ${isCompleted ? 'checked' : ''}>
+                    </div>
+                `;
+                
+                container.appendChild(taskElement);
+                
+                // Add event listeners
+                const checkbox = taskElement.querySelector('.task-checkbox');
+                checkbox.addEventListener('change', handleTaskToggle);
+                
+                const timerBtn = taskElement.querySelector('.task-timer');
+                if (timerBtn) {
+                    timerBtn.addEventListener('click', handleTimerOpen);
+                }
+                
+                const noteBtn = taskElement.querySelector('.task-note');
+                noteBtn.addEventListener('click', handleNoteOpen);
+            });
+            
+            // Update section progress
+            const completed = todayData.sections[section].completed;
+            const total = todayData.sections[section].total;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            progressElement.textContent = `${percentage}% Complete`;
+        }
+
+        // Handle task toggle
+        function handleTaskToggle(e) {
+            const taskId = e.target.dataset.task;
+            const [section, index] = taskId.split('-');
+            const task = currentRoutine[section][parseInt(index)];
+            const taskElement = e.target.closest('.task-item');
+            
+            if (e.target.checked) {
+                // Task completed
+                if (!todayData.completedTasks.includes(taskId)) {
+                    todayData.completedTasks.push(taskId);
+                    todayData.sections[section].completed++;
+                    taskElement.classList.add('completed');
+                    
+                    // Calculate XP with multiplier
+                    let xpEarned = task.xp;
+                    if (settings.xpMultipliers) {
+                        // Add 1 XP bonus for each task
+                        xpEarned += 1;
+                        
+                        // Update UI to show bonus
+                        const xpElement = taskElement.querySelector('.task-xp');
+                        xpElement.classList.add('bonus');
+                        xpElement.innerHTML = `<i class="fas fa-coins"></i> ${task.xp} XP <i class="fas fa-star"></i> +1`;
+                    }
+                    
+                    todayData.totalXP += xpEarned;
+                    
+                    // Show notification
+                    showNotification('Task Completed', `${task.name} (+${xpEarned} XP)`);
+                    
+                    // Update user data
+                    userData.totalXP += xpEarned;
+                    updateLevel();
+                    
+                    // Check for achievements
+                    checkAchievements();
+                    
+                    // Check for challenges
+                    checkChallenges(task);
+                    
+                    // Random loot box chance
+                    if (settings.lootBoxes && Math.random() < 0.2) { // 20% chance
+                        setTimeout(() => {
+                            showLootBox();
+                        }, 1000);
+                    }
+                    
+                    // Check if all tasks completed
+                    const totalTasks = currentRoutine.morning.length + currentRoutine.school.length + currentRoutine.evening.length;
+                    if (todayData.completedTasks.length === totalTasks) {
+                        celebrateCompletion();
+                    }
+                }
+            } else {
+                // Task uncompleted
+                if (todayData.completedTasks.includes(taskId)) {
+                    const i = todayData.completedTasks.indexOf(taskId);
+                    todayData.completedTasks.splice(i, 1);
+                    todayData.sections[section].completed--;
+                    taskElement.classList.remove('completed');
+                    
+                    // Calculate XP with multiplier
+                    let xPLost = task.xp;
+                    if (settings.xpMultipliers) {
+                        xPLost += 1;
+                        
+                        // Update UI to remove bonus
+                        const xpElement = taskElement.querySelector('.task-xp');
+                        xpElement.classList.remove('bonus');
+                        xpElement.innerHTML = `<i class="fas fa-coins"></i> ${task.xp} XP`;
+                    }
+                    
+                    todayData.totalXP -= xPLost;
+                    
+                    // Show notification
+                    showNotification('Task Uncompleted', `${task.name} (-${xPLost} XP)`);
+                    
+                    // Update user data
+                    userData.totalXP -= xPLost;
+                    updateLevel();
+                }
+            }
+            
+            // Save data
+            saveTodayData();
+            saveUserData();
+            updateWeekData();
+            updateHistoryData();
+            
+            // Update UI
+            renderTodayView();
+        }
+
+        // Update user level
+        function updateLevel() {
+            const newLevel = Math.floor(userData.totalXP / 900) + 1;
+            if (newLevel > userData.level) {
+                userData.level = newLevel;
+                showNotification('Level Up!', `You've reached Level ${newLevel}!`);
+                
+                // Check for level badge
+                if (newLevel >= 5 && !userData.badges.includes('level-up')) {
+                    unlockBadge('level-up');
+                }
+            }
+            
+            document.getElementById('userLevel').textContent = userData.level;
+            document.getElementById('userLevel2').textContent = userData.level;
+        }
+
+        // Check for achievements
+        function checkAchievements() {
+            // Perfect Day - Complete 100% of tasks in a day
+            const totalTasks = currentRoutine.morning.length + currentRoutine.school.length + currentRoutine.evening.length;
+            if (todayData.completedTasks.length === totalTasks && !userData.badges.includes('perfect-day')) {
+                unlockBadge('perfect-day');
+            }
+            
+            // XP Collector - Earn 1000 XP
+            if (userData.totalXP >= 1000 && !userData.badges.includes('xp-collector')) {
+                unlockBadge('xp-collector');
+            }
+            
+            // Streak Master - Maintain a 30-day streak
+            if (userData.currentStreak >= 30 && !userData.badges.includes('streak-master')) {
+                unlockBadge('streak-master');
+            }
+        }
+
+        // Check for challenges
+        function checkChallenges(task) {
+            // Early Riser - Wake up before 5 AM for 3 days
+            if (task.name.includes("Wake up") && task.time === "4:55 AM") {
+                const challenge = todayData.challenges['early-riser'];
+                if (!challenge.active) {
+                    challenge.active = true;
+                    saveTodayData();
+                    showNotification('Challenge Started', 'Early Riser challenge activated!');
+                }
+                
+                challenge.progress++;
+                saveTodayData();
+            }
+            
+            // Fitness Fanatic - Complete all exercises for 5 days
+            if (task.name.includes("Exercise") || task.name.includes("Cycling")) {
+                const challenge = todayData.challenges['fitness-fanatic'];
+                if (!challenge.active) {
+                    challenge.active = true;
+                    saveTodayData();
+                    showNotification('Challenge Started', 'Fitness Fanatic challenge activated!');
+                }
+                
+                // This is simplified - in a real app, you'd track if all exercises were completed in a day
+                challenge.progress = Math.min(challenge.progress + 0.2, challenge.target);
+                saveTodayData();
+            }
+            
+            // Homework Hero - Finish all homework for 7 days
+            if (task.name.includes("homework") || task.name.includes("classwork")) {
+                const challenge = todayData.challenges['homework-hero'];
+                if (!challenge.active) {
+                    challenge.active = true;
+                    saveTodayData();
+                    showNotification('Challenge Started', 'Homework Hero challenge activated!');
+                }
+                
+                // This is simplified - in a real app, you'd track if all homework was completed in a day
+                challenge.progress = Math.min(challenge.progress + 0.14, challenge.target);
+                saveTodayData();
+            }
+            
+            // Weekend Warrior - Complete weekend routine for 2 weeks
+            const now = new Date();
+            const dayOfWeek = now.getDay();
+            if (dayOfWeek === 0 || dayOfWeek === 6) { // Weekend
+                const challenge = todayData.challenges['weekend-warrior'];
+                if (!challenge.active) {
+                    challenge.active = true;
+                    saveTodayData();
+                    showNotification('Challenge Started', 'Weekend Warrior challenge activated!');
+                }
+                
+                // This is simplified - in a real app, you'd track if all weekend tasks were completed
+                challenge.progress = Math.min(challenge.progress + 0.07, challenge.target);
+                saveTodayData();
+            }
+        }
+
+        // Unlock a badge
+        function unlockBadge(badgeId) {
+            userData.badges.push(badgeId);
+            saveUserData();
+            
+            const badge = badges.find(b => b.id === badgeId);
+            if (badge) {
+                badge.unlocked = true;
+                if (settings.achievementNotifications) {
+                    showNotification('Achievement Unlocked!', `${badge.name}: ${badge.desc}`);
+                }
+            }
+        }
+
+        // Show loot box
+        function showLootBox() {
+            const reward = lootRewards[Math.floor(Math.random() * lootRewards.length)];
+            
+            lootContent.textContent = reward.text;
+            lootReward.textContent = reward.emoji;
+            
+            lootBox.classList.add('show');
+            
+            // Add bonus XP when claimed
+            lootClaim.onclick = function() {
+                todayData.totalXP += reward.bonus;
+                userData.totalXP += reward.bonus;
+                saveTodayData();
+                saveUserData();
+                updateLevel();
+                renderTodayView();
+                
+                lootBox.classList.remove('show');
+                showNotification('Loot Claimed!', `+${reward.bonus} XP bonus`);
+            };
+        }
+
+        // Celebrate completion
+        function celebrateCompletion() {
+            showNotification('Perfect Day!', 'Congratulations! You completed all tasks today!');
+            
+            // Update streak
+            userData.currentStreak++;
+            if (userData.currentStreak > userData.bestStreak) {
+                userData.bestStreak = userData.currentStreak;
+            }
+            saveUserData();
+            
+            // Create confetti
+            if (settings.animations) {
+                for (let i = 0; i < 100; i++) {
+                    setTimeout(() => {
+                        createConfetti();
+                    }, i * 30);
+                }
+            }
+            
+            // Show daily summary
+            showDailySummary();
+        }
+
+        // Create confetti
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            
+            // Random position
+            confetti.style.left = Math.random() * 100 + '%';
+            
+            // Random color
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', 
+                            '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', 
+                            '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800', '#ff5722'];
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Random size
+            const size = Math.random() * 10 + 5;
+            confetti.style.width = `${size}px`;
+            confetti.style.height = `${size}px`;
+            
+            document.body.appendChild(confetti);
+            
+            // Remove after animation
+            setTimeout(() => {
+                confetti.remove();
+            }, 3000);
+        }
+
+        // Update week data
+        function updateWeekData() {
+            const today = new Date().toDateString();
+            if (weekData[today]) {
+                weekData[today].totalXP = todayData.totalXP;
+                weekData[today].completedTasks = todayData.completedTasks.length;
+                
+                const totalTasks = currentRoutine.morning.length + currentRoutine.school.length + currentRoutine.evening.length;
+                weekData[today].totalTasks = totalTasks;
+                
+                saveWeekData();
+            }
+        }
+
+        // Update history data
+        function updateHistoryData() {
+            const today = new Date().toDateString();
+            if (!historyData[today]) {
+                historyData[today] = {
+                    date: today,
+                    totalXP: 0,
+                    completedTasks: 0,
+                    totalTasks: 0,
+                    sections: {
+                        morning: { completed: 0, total: 0 },
+                        school: { completed: 0, total: 0 },
+                        evening: { completed: 0, total: 0 }
+                    }
+                };
+            }
+            
+            historyData[today].totalXP = todayData.totalXP;
+            historyData[today].completedTasks = todayData.completedTasks.length;
+            historyData[today].sections = { ...todayData.sections };
+            
+            const totalTasks = currentRoutine.morning.length + currentRoutine.school.length + currentRoutine.evening.length;
+            historyData[today].totalTasks = totalTasks;
+            
+            saveHistoryData();
+        }
+
+        // Render week view
+        function renderWeekView() {
+            const weekView = document.getElementById('week-view');
+            weekView.innerHTML = '';
+            
+            const today = new Date();
+            const startOfWeek = new Date(today);
+            startOfWeek.setDate(today.getDate() - today.getDay());
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(startOfWeek);
+                date.setDate(startOfWeek.getDate() + i);
+                const dateString = date.toDateString();
+                const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+                const dayDate = date.getDate();
+                
+                const dayData = weekData[dateString] || {
+                    date: dateString,
+                    totalXP: 0,
+                    completedTasks: 0,
+                    totalTasks: 0
+                };
+                
+                const completion = dayData.totalTasks > 0 ? Math.round((dayData.completedTasks / dayData.totalTasks) * 100) : 0;
+                
+                let statusClass = '';
+                if (completion === 100 && dayData.totalTasks > 0) {
+                    statusClass = 'completed';
+                } else if (completion > 0) {
+                    statusClass = 'partial';
+                } else if (dateString < today.toDateString()) {
+                    statusClass = 'missed';
+                }
+                
+                if (dateString === today.toDateString()) {
+                    statusClass += ' today';
+                }
+                
+                const dayCard = document.createElement('div');
+                dayCard.className = `day-card ${statusClass}`;
+                dayCard.innerHTML = `
+                    <div class="day-name">${dayName}</div>
+                    <div class="day-date">${dayDate}</div>
+                    <div class="day-progress">
+                        <div class="day-progress-bar" style="width: ${completion}%"></div>
+                    </div>
+                    <div class="day-xp">${dayData.totalXP} XP</div>
+                `;
+                
+                weekView.appendChild(dayCard);
+            }
+            
+            // Render heatmap
+            renderHeatmap();
+            
+            // Render weekly chart
+            renderWeeklyChart();
+        }
+
+        // Render heatmap
+        function renderHeatmap() {
+            const heatmapGrid = document.getElementById('heatmap-grid');
+            heatmapGrid.innerHTML = '';
+            
+            // Get the last 53 weeks (1 year)
+            const today = new Date();
+            const oneYearAgo = new Date(today);
+            oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+            
+            // Create a cell for each day
+            const currentDate = new Date(oneYearAgo);
+            while (currentDate <= today) {
+                const dateString = currentDate.toDateString();
+                const dayData = historyData[dateString] || {
+                    date: dateString,
+                    totalXP: 0,
+                    completedTasks: 0,
+                    totalTasks: 0
+                };
+                
+                // Calculate activity level (0-4)
+                let level = 0;
+                if (dayData.totalTasks > 0) {
+                    const completion = dayData.completedTasks / dayData.totalTasks;
+                    if (completion >= 0.75) level = 4;
+                    else if (completion >= 0.5) level = 3;
+                    else if (completion >= 0.25) level = 2;
+                    else if (completion > 0) level = 1;
+                }
+                
+                const cell = document.createElement('div');
+                cell.className = `heatmap-cell level-${level}`;
+                cell.title = `${dateString}: ${dayData.completedTasks}/${dayData.totalTasks} tasks completed`;
+                
+                heatmapGrid.appendChild(cell);
+                
+                // Move to next day
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+        }
+
+        // Render weekly chart
+        function renderWeeklyChart() {
+            const ctx = document.getElementById('weeklyChart').getContext('2d');
+            
+            const labels = [];
+            const data = [];
+            
+            const today = new Date();
+            const startOfWeek = new Date(today);
+            startOfWeek.setDate(today.getDate() - today.getDay());
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(startOfWeek);
+                date.setDate(startOfWeek.getDate() + i);
+                const dateString = date.toDateString();
+                const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+                
+                labels.push(dayName);
+                
+                const dayData = weekData[dateString] || { totalXP: 0 };
+                data.push(dayData.totalXP);
+            }
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Daily XP',
+                        data: data,
+                        backgroundColor: 'rgba(74, 107, 223, 0.6)',
+                        borderColor: 'rgba(74, 107, 223, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render progress view
+        function renderProgressView() {
+            // Update stats
+            document.getElementById('totalXP').textContent = userData.totalXP;
+            document.getElementById('currentStreak').textContent = userData.currentStreak;
+            document.getElementById('bestStreak').textContent = userData.bestStreak;
+            document.getElementById('userLevel2').textContent = userData.level;
+            
+            // Render badges
+            const badgesContainer = document.getElementById('badges-container');
+            badgesContainer.innerHTML = '';
+            
+            badges.forEach(badge => {
+                const isUnlocked = userData.badges.includes(badge.id);
+                
+                const badgeElement = document.createElement('div');
+                badgeElement.className = `badge ${isUnlocked ? 'unlocked' : 'locked'}`;
+                badgeElement.innerHTML = `
+                    <div class="badge-icon"><i class="fas ${badge.icon}"></i></div>
+                    <div class="badge-name">${badge.name}</div>
+                    <div class="badge-desc">${badge.desc}</div>
+                `;
+                
+                badgesContainer.appendChild(badgeElement);
+            });
+            
+            // Render time distribution chart
+            renderTimeChart();
+            
+            // Render trends chart
+            renderTrendsChart();
+            
+            // Render leaderboard
+            renderLeaderboard();
+        }
+
+        // Render time distribution chart
+        function renderTimeChart() {
+            const ctx = document.getElementById('timeChart').getContext('2d');
+            
+            // Calculate time distribution (simplified for demo)
+            const morningXP = currentRoutine.morning.reduce((sum, task) => sum + task.xp, 0);
+            const schoolXP = currentRoutine.school.reduce((sum, task) => sum + task.xp, 0);
+            const eveningXP = currentRoutine.evening.reduce((sum, task) => sum + task.xp, 0);
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Morning', 'School', 'Evening'],
+                    datasets: [{
+                        data: [morningXP, schoolXP, eveningXP],
+                        backgroundColor: [
+                            'rgba(255, 193, 7, 0.6)',
+                            'rgba(40, 167, 69, 0.6)',
+                            'rgba(108, 99, 255, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 193, 7, 1)',
+                            'rgba(40, 167, 69, 1)',
+                            'rgba(108, 99, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render trends chart
+        function renderTrendsChart() {
+            const ctx = document.getElementById('trendsChart').getContext('2d');
+            
+            // Get last 30 days of data
+            const labels = [];
+            const data = [];
+            
+            const today = new Date();
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+                const dateString = date.toDateString();
+                const dayData = historyData[dateString] || { totalXP: 0 };
+                
+                labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                data.push(dayData.totalXP);
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Daily XP',
+                        data: data,
+                        backgroundColor: 'rgba(74, 107, 223, 0.2)',
+                        borderColor: 'rgba(74, 107, 223, 1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render leaderboard
+        function renderLeaderboard() {
+            const leaderboardList = document.getElementById('leaderboard-list');
+            leaderboardList.innerHTML = '';
+            
+            // Update user's XP in leaderboard
+            leaderboardData[0].xp = userData.totalXP;
+            
+            // Sort leaderboard by XP
+            const sortedLeaderboard = [...leaderboardData].sort((a, b) => b.xp - a.xp);
+            
+            // Update ranks
+            sortedLeaderboard.forEach((item, index) => {
+                item.rank = index + 1;
+            });
+            
+            // Render leaderboard items
+            sortedLeaderboard.forEach(item => {
+                const leaderboardItem = document.createElement('div');
+                leaderboardItem.className = 'leaderboard-item';
+                if (item.name === 'You') {
+                    leaderboardItem.style.background = 'rgba(74, 107, 223, 0.1)';
+                }
+                
+                leaderboardItem.innerHTML = `
+                    <div class="leaderboard-rank">${item.rank}</div>
+                    <div class="leaderboard-info">
+                        <div class="leaderboard-name">${item.name}</div>
+                        <div class="leaderboard-xp">${item.xp} XP</div>
+                    </div>
+                    <div class="leaderboard-score">#${item.rank}</div>
+                `;
+                
+                leaderboardList.appendChild(leaderboardItem);
+            });
+        }
+
+        // Render settings view
+        function renderSettingsView() {
+            // Settings are already rendered in HTML
+            // Just need to set up event listeners
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Theme toggle
+            themeToggle.addEventListener('click', () => {
+                settings.darkMode = !settings.darkMode;
+                saveSettings();
+                applySettings();
+            });
+            
+            // Tab navigation
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.dataset.tab;
+                    
+                    // Update active tab
+                    navTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Update active content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tabId}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Section headers (collapse/expand)
+            document.getElementById('morning-header').addEventListener('click', () => {
+                toggleSection('morning');
+            });
+            
+            document.getElementById('school-header').addEventListener('click', () => {
+                toggleSection('school');
+            });
+            
+            document.getElementById('evening-header').addEventListener('click', () => {
+                toggleSection('evening');
+            });
+            
+            // Timer controls
+            timerStart.addEventListener('click', startTimer);
+            timerPause.addEventListener('click', pauseTimer);
+            timerReset.addEventListener('click', resetTimer);
+            timerClose.addEventListener('click', closeTimer);
+            
+            // Note controls
+            noteCancel.addEventListener('click', closeNote);
+            noteSave.addEventListener('click', saveNote);
+            
+            // Daily summary
+            summaryClose.addEventListener('click', () => {
+                dailySummary.classList.remove('show');
+            });
+            
+            // Settings toggles
+            document.getElementById('reminderToggle').addEventListener('click', function() {
+                settings.reminders = !settings.reminders;
+                this.classList.toggle('active');
+                saveSettings();
+            });
+            
+            document.getElementById('resetToggle').addEventListener('click', function() {
+                settings.resetNotification = !settings.resetNotification;
+                this.classList.toggle('active');
+                saveSettings();
+            });
+            
+            document.getElementById('achievementToggle').addEventListener('click', function() {
+                settings.achievementNotifications = !settings.achievementNotifications;
+                this.classList.toggle('active');
+                saveSettings();
+            });
+            
+            document.getElementById('summaryToggle').addEventListener('click', function() {
+                settings.dailySummary = !settings.dailySummary;
+                this.classList.toggle('active');
+                saveSettings();
+            });
+            
+            document.getElementById('darkModeToggle').addEventListener('click', function() {
+                settings.darkMode = !settings.darkMode;
+                this.classList.toggle('active');
+                saveSettings();
+                applySettings();
+            });
+            
+            document.getElementById('animationToggle').addEventListener('click', function() {
+                settings.animations = !settings.animations;
+                this.classList.toggle('active');
+                saveSettings();
+            });
+            
+            document.getElementById('soundToggle').addEventListener('click', function() {
+                settings.soundEffects = !settings.soundEffects;
+                this.classList.toggle('active');
+                saveSettings();
+            });
+            
+            document.getElementById('multiplierToggle').addEventListener('click', function() {
+                settings.xpMultipliers = !settings.xpMultipliers;
+                this.classList.toggle('active');
+                saveSettings();
+            });
+            
+            document.getElementById('lootToggle').addEventListener('click', function() {
+                settings.lootBoxes = !settings.lootBoxes;
+                this.classList.toggle('active');
+                saveSettings();
+            });
+            
+            document.getElementById('challengeToggle').addEventListener('click', function() {
+                settings.challenges = !settings.challenges;
+                this.classList.toggle('active');
+                saveSettings();
+            });
+            
+            // Theme selector
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    userData.theme = this.dataset.theme;
+                    saveUserData();
+                    applySettings();
+                });
+            });
+            
+            // Export data
+            document.getElementById('exportBtn').addEventListener('click', exportData);
+            
+            // Reset data
+            document.getElementById('resetDataBtn').addEventListener('click', () => {
+                if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+                    localStorage.clear();
+                    location.reload();
+                }
+            });
+            
+            // Refresh leaderboard
+            document.getElementById('refreshLeaderboard').addEventListener('click', () => {
+                // Simulate refreshing leaderboard
+                const refreshBtn = document.getElementById('refreshLeaderboard');
+                refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                
+                setTimeout(() => {
+                    renderLeaderboard();
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+                    showNotification('Leaderboard Updated', 'Leaderboard has been refreshed!');
+                }, 1000);
+            });
+            
+            // Request notification permission
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+            
+            // Voice command support (basic implementation)
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                const recognition = new SpeechRecognition();
+                
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+                
+                recognition.onresult = function(event) {
+                    const command = event.results[0][0].transcript.toLowerCase();
+                    
+                    if (command.includes('complete') || command.includes('done')) {
+                        // Find the task that matches the command
+                        const taskName = command.replace(/complete|done/gi, '').trim();
+                        
+                        // Try to find a matching task
+                        let found = false;
+                        
+                        ['morning', 'school', 'evening'].forEach(section => {
+                            currentRoutine[section].forEach((task, index) => {
+                                if (task.name.toLowerCase().includes(taskName)) {
+                                    const taskId = `${section}-${index}`;
+                                    const checkbox = document.querySelector(`input[data-task="${taskId}"]`);
+                                    
+                                    if (checkbox && !checkbox.checked) {
+                                        checkbox.checked = true;
+                                        checkbox.dispatchEvent(new Event('change'));
+                                        found = true;
+                                    }
+                                }
+                            });
+                        });
+                        
+                        if (found) {
+                            showNotification('Voice Command', `Task "${taskName}" marked as completed!`);
+                        } else {
+                            showNotification('Voice Command', `No task found matching "${taskName}"`);
+                        }
+                    }
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error', event.error);
+                };
+                
+                // Start listening when holding the spacebar
+                document.addEventListener('keydown', function(e) {
+                    if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                        e.preventDefault();
+                        recognition.start();
+                        voiceIndicator.classList.add('show');
+                    }
+                });
+                
+                document.addEventListener('keyup', function(e) {
+                    if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                        e.preventDefault();
+                        recognition.stop();
+                        voiceIndicator.classList.remove('show');
+                    }
+                });
+            }
+        }
+
+        // Toggle section collapse/expand
+        function toggleSection(section) {
+            const content = document.getElementById(`${section}-content`);
+            content.classList.toggle('collapsed');
+        }
+
+        // Handle timer open
+        function handleTimerOpen(e) {
+            const taskId = e.currentTarget.dataset.task;
+            const time = parseInt(e.currentTarget.dataset.time) || 5;
+            
+            timerTaskId = taskId;
+            timerSeconds = time * 60;
+            
+            // Find task name
+            const [section, index] = taskId.split('-');
+            const task = currentRoutine[section][parseInt(index)];
+            timerTaskName.textContent = task.name;
+            
+            updateTimerDisplay();
+            timerModal.style.display = 'flex';
+        }
+
+        // Start timer
+        function startTimer() {
+            if (timerInterval) return;
+            
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    
+                    // Auto-complete task
+                    if (timerTaskId) {
+                        const [section, index] = timerTaskId.split('-');
+                        const taskElement = document.querySelector(`input[data-task="${timerTaskId}"]`);
+                        if (taskElement && !taskElement.checked) {
+                            taskElement.checked = true;
+                            taskElement.dispatchEvent(new Event('change'));
+                        }
+                    }
+                    
+                    showNotification('Timer Complete', 'Time\'s up! Task marked as completed.');
+                    
+                    // Close timer modal
+                    setTimeout(() => {
+                        closeTimer();
+                    }, 2000);
+                }
+            }, 1000);
+        }
+
+        // Pause timer
+        function pauseTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // Reset timer
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            
+            // Reset to original time
+            const [section, index] = timerTaskId.split('-');
+            const task = currentRoutine[section][parseInt(index)];
+            const time = parseInt(task.time) || 5;
+            timerSeconds = time * 60;
+            
+            updateTimerDisplay();
+        }
+
+        // Close timer
+        function closeTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerModal.style.display = 'none';
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Handle note open
+        function handleNoteOpen(e) {
+            noteTaskId = e.currentTarget.dataset.task;
+            
+            // Find task name
+            const [section, index] = noteTaskId.split('-');
+            const task = currentRoutine[section][parseInt(index)];
+            noteTaskNameDisplay.textContent = task.name;
+            
+            // Load existing note
+            noteTextarea.value = todayData.notes[noteTaskId] || '';
+            
+            noteModal.style.display = 'flex';
+            noteTextarea.focus();
+        }
+
+        // Close note
+        function closeNote() {
+            noteModal.style.display = 'none';
+            noteTaskId = null;
+        }
+
+        // Save note
+        function saveNote() {
+            if (noteTaskId) {
+                todayData.notes[noteTaskId] = noteTextarea.value;
+                saveTodayData();
+                showNotification('Note Saved', 'Your note has been saved!');
+                closeNote();
+            }
+        }
+
+        // Show notification
+        function showNotification(title, message) {
+            notificationTitle.textContent = title;
+            notificationMessage.textContent = message;
+            notification.classList.add('show');
+            
+            // Browser notification if enabled
+            if (settings.reminders && 'Notification' in window && Notification.permission === 'granted') {
+                new Notification(title, {
+                    body: message,
+                    icon: 'https://cdn-icons-png.flaticon.com/512/3460/3460939.png'
+                });
+            }
+            
+            // Play sound if enabled
+            if (settings.soundEffects) {
+                // In a real implementation, you would play an actual sound file
+                console.log('Playing notification sound');
+            }
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Show daily summary
+        function showDailySummary() {
+            if (!settings.dailySummary) return;
+            
+            const totalTasks = currentRoutine.morning.length + currentRoutine.school.length + currentRoutine.evening.length;
+            const completionPercentage = totalTasks > 0 ? Math.round((todayData.completedTasks.length / totalTasks) * 100) : 0;
+            
+            document.getElementById('summaryTasksCompleted').textContent = `${todayData.completedTasks.length}/${totalTasks}`;
+            document.getElementById('summaryXPEarned').textContent = todayData.totalXP;
+            document.getElementById('summaryStreak').textContent = `${userData.currentStreak} days`;
+            
+            // Generate suggestion based on performance
+            let suggestion = '';
+            if (completionPercentage === 100) {
+                suggestion = 'Perfect day! Keep up the excellent work!';
+            } else if (completionPercentage >= 80) {
+                suggestion = 'Great job today! You\'re almost at 100%!';
+            } else if (completionPercentage >= 50) {
+                suggestion = 'Good effort! Try to complete a few more tasks tomorrow.';
+            } else {
+                suggestion = 'Keep trying! Every small step counts towards your goals.';
+            }
+            
+            document.getElementById('summarySuggestion').textContent = suggestion;
+            
+            // Show summary at the end of the day or when all tasks are completed
+            const now = new Date();
+            const evening = new Date(now);
+            evening.setHours(20, 0, 0, 0); // 8 PM
+            
+            if (now >= evening || completionPercentage === 100) {
+                dailySummary.classList.add('show');
+                
+                // Auto-hide after 10 seconds
+                setTimeout(() => {
+                    dailySummary.classList.remove('show');
+                }, 10000);
+            }
+        }
+
+        // Check for daily reset
+        function checkForDailyReset() {
+            const now = new Date();
+            const today = now.toDateString();
+            const lastReset = localStorage.getItem('routineTracker_lastReset');
+            
+            if (lastReset !== today) {
+                // New day, reset data
+                localStorage.setItem('routineTracker_lastReset', today);
+                
+                // Check if yesterday was completed
+                if (lastReset) {
+                    const yesterday = new Date(lastReset);
+                    const yesterdayData = localStorage.getItem('routineTracker_today_' + lastReset);
+                    
+                    if (yesterdayData) {
+                        const data = JSON.parse(yesterdayData);
+                        const totalTasks = currentRoutine.morning.length + currentRoutine.school.length + currentRoutine.evening.length;
+                        
+                        if (data.completedTasks.length === totalTasks) {
+                            // Yesterday was completed, increment streak
+                            userData.currentStreak++;
+                            if (userData.currentStreak > userData.bestStreak) {
+                                userData.bestStreak = userData.currentStreak;
+                            }
+                            saveUserData();
+                        } else {
+                            // Yesterday was not completed, reset streak
+                            userData.currentStreak = 0;
+                            saveUserData();
+                        }
+                    }
+                }
+                
+                // Show reset notification if enabled
+                if (settings.resetNotification) {
+                    showNotification('New Day', 'Your routine has been reset for today. Good luck!');
+                }
+                
+                // Reload today's data
+                loadTodayData();
+                renderTodayView();
+            }
+        }
+
+        // Schedule reminders
+        function scheduleReminders() {
+            if (!settings.reminders) return;
+            
+            // Schedule morning reminder at 4:55 AM
+            const now = new Date();
+            const morningReminder = new Date(now);
+            morningReminder.setHours(4, 55, 0, 0);
+            
+            if (morningReminder <= now) {
+                // If time has passed, schedule for tomorrow
+                morningReminder.setDate(morningReminder.getDate() + 1);
+            }
+            
+            const msUntilMorning = morningReminder - now;
+            setTimeout(() => {
+                showNotification('Morning Routine', 'Time to start your day! Wake up and say good morning to mummy.');
+                
+                // Schedule for next day
+                scheduleReminders();
+            }, msUntilMorning);
+            
+            // Schedule other reminders as needed
+            // This is simplified - in a real app, you'd have more reminders
+        }
+
+        // Export data
+        function exportData() {
+            const exportObj = {
+                userData: userData,
+                settings: settings,
+                history: historyData,
+                weekData: weekData,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(exportObj, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `routine-tracker-export-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Data Exported', 'Your data has been exported successfully!');
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
